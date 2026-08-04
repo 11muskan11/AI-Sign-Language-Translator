@@ -1,0 +1,9 @@
+tensorflow
+opencv-python
+mediapipe
+numpy
+scikit-learn
+matplotlib
+pandas
+pyttsx3
+Pillow
