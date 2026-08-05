@@ -6,6 +6,7 @@ from src.realtime.predictor import Predictor
 from src.realtime.stable_predictor import StablePredictor
 from src.realtime.word_builder import WordBuilder
 from src.realtime.sentence_builder import SentenceBuilder
+from src.speech.tts import TextToSpeech
 
 camera = Camera()
 detector = HandDetector()
@@ -14,6 +15,7 @@ predictor = Predictor()
 stable= StablePredictor()
 word_builder = WordBuilder()
 sentence_builder= SentenceBuilder()
+tts = TextToSpeech()
 
 while True:
     frame = camera.read()
@@ -67,6 +69,8 @@ while True:
     elif key == ord('n'):
         sentence_builder.add_word(current_word)
         word_builder.clear()
+    elif key == ord('s'):
+        tts.speak(sentence_builder.get_sentence())
         
 camera.release()
 cv2.destroyAllWindows()
