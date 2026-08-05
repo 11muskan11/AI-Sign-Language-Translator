@@ -4,12 +4,16 @@ from src.preprocessing.hand_detector import HandDetector
 from src.preprocessing.landmark_extractor import LandmarkExtractor
 from src.realtime.predictor import Predictor
 from src.realtime.stable_predictor import StablePredictor
+from src.realtime.word_builder import WordBuilder
+from src.realtime.sentence_builder import SentenceBuilder
 
 camera = Camera()
 detector = HandDetector()
 extractor = LandmarkExtractor()
 predictor = Predictor()
 stable= StablePredictor()
+word_builder = WordBuilder()
+sentence_builder= SentenceBuilder()
 
 while True:
     frame = camera.read()
@@ -32,6 +36,7 @@ while True:
         # Predict sign
         label, confidence = predictor.predict(landmarks)
         stable_label= stable.update(label)
+        current_word= word_builder.update(stable_label)
 
         # Show prediction
         cv2.putText(
@@ -40,12 +45,28 @@ while True:
         )
         cv2.putText(frame,f"confidence:{confidence * 100:.2f}%",
                     (20,80),cv2.FONT_HERSHEY_SIMPLEX,
-                    0.8,(255,255,0),2)
+                    0.8,(255,255,0),2
+        )
+        cv2.putText(frame,f"word:{current_word}",(20,120),
+                    cv2.FONT_HERSHEY_SIMPLEX,0.8,(255,0,255),2
+        )
+        cv2.putText(frame,f"sentence:{sentence_builder.get_sentence()}",
+                    (20,160),cv2.FONT_HERSHEY_SIMPLEX,0.8,
+                    (0,165,255),2
+        )
+        
 
     cv2.imshow("AI Sign Language Translator", frame)
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    key= cv2.waitKey(1) & 0xFF
+    if key== ord('q'):
         break
-
+    elif key== ord('c'):
+        word_builder.clear()
+        sentence_builder.clear()
+    elif key == ord('n'):
+        sentence_builder.add_word(current_word)
+        word_builder.clear()
+        
 camera.release()
 cv2.destroyAllWindows()
